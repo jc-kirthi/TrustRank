@@ -1,3 +1,13 @@
+---
+title: Redrob Intelligent Candidate Discovery
+emoji: 🔍
+colorFrom: indigo
+colorTo: purple
+sdk: docker
+app_port: 8000
+pinned: false
+---
+
 # Redrob Hackathon — Intelligent Candidate Discovery
 > **Team Member 4 Repository** · India Runs Data & AI Challenge
 
