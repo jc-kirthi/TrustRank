@@ -83,3 +83,63 @@ def export_results(run_id: str) -> FileResponse:
         media_type="text/csv",
         filename=output_path.name,
     )
+
+
+# Member 3 extended endpoints
+from typing import Any
+from pydantic import BaseModel
+from orchestrator.adapters.member3_adapter import validate_and_explain
+
+class EvaluateCandidateRequest(BaseModel):
+    candidate: dict[str, Any]
+    jd: dict[str, Any]
+
+class EvaluateAllRequest(BaseModel):
+    candidates: list[dict[str, Any]]
+    jd: dict[str, Any]
+
+
+@app.post("/api/evaluate_candidate")
+def evaluate_candidate(req: EvaluateCandidateRequest) -> dict[str, Any]:
+    cand = dict(req.candidate)
+    cand.setdefault("semantic_score", 0.8)
+    cand.setdefault("rank_score", 0.8)
+    cand.setdefault("candidate_id", "CAND_VAL")
+    cand.setdefault("candidate_name", cand.get("profile", {}).get("anonymized_name", "Anonymous Candidate"))
+    cand.setdefault("title", cand.get("profile", {}).get("current_title", "Developer"))
+    cand.setdefault("location", cand.get("profile", {}).get("location", "Remote"))
+    cand.setdefault("raw_record", req.candidate)
+
+    results = validate_and_explain(req.jd, [cand])
+    if results:
+        return results[0]
+    raise HTTPException(status_code=500, detail="Candidate evaluation failed")
+
+
+@app.post("/api/evaluate_all")
+def evaluate_all(req: EvaluateAllRequest) -> list[dict[str, Any]]:
+    processed = []
+    for index, c in enumerate(req.candidates):
+        cand = dict(c)
+        cand.setdefault("semantic_score", 0.8)
+        cand.setdefault("rank_score", 0.8)
+        c_id = cand.get("candidate_id") or f"CAND_{index:03d}"
+        cand.setdefault("candidate_id", c_id)
+        cand.setdefault("candidate_name", cand.get("profile", {}).get("anonymized_name", f"Candidate {index}"))
+        cand.setdefault("title", cand.get("profile", {}).get("current_title", "Developer"))
+        cand.setdefault("location", cand.get("profile", {}).get("location", "Remote"))
+        cand.setdefault("raw_record", c)
+        processed.append(cand)
+
+    return validate_and_explain(req.jd, processed)
+
+
+@app.get("/api/candidate/{candidate_id}")
+def get_candidate(candidate_id: str) -> dict[str, Any]:
+    for run_meta in run_store.list_recent():
+        full_run = run_store.get(run_meta.run_id)
+        if full_run:
+            for res in full_run.results:
+                if res.candidate_id.upper() == candidate_id.upper():
+                    return res.dict()
+    raise HTTPException(status_code=404, detail="Candidate not found in recent runs")

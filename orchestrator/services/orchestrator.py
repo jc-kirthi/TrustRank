@@ -49,6 +49,16 @@ def run_pipeline(job: JobInput, candidates_path=None) -> RunResult:
             final_score=item["final_score"],
             reason=item["reason"],
             flags=item["flags"],
+            # Member 3 scores
+            timeline_score=item.get("timeline_score", 0.0),
+            authenticity_score=item.get("authenticity_score", 0.0),
+            skill_evidence_score=item.get("skill_evidence_score", 0.0),
+            career_growth_score=item.get("career_growth_score", 0.0),
+            project_complexity_score=item.get("project_complexity_score", 0.0),
+            confidence_score=item.get("confidence_score", 0.0),
+            timeline_issues=item.get("timeline_issues", []),
+            authenticity_flags=item.get("authenticity_flags", []),
+            reasoning=item.get("reasoning", []),
         )
         for index, item in enumerate(validated_candidates, start=1)
     ]

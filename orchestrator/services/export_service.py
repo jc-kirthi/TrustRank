@@ -3,6 +3,7 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 
+import json
 from orchestrator.models import RunResult
 
 
@@ -18,12 +19,19 @@ def export_run_to_csv(run: RunResult, custom_out_path: Path | None = None) -> Pa
     latest_submission_path = output_dirs[1] / "submission.csv"
 
     ordered_results = sorted(run.results, key=lambda item: (-item.final_score, item.candidate_id))[:100]
+    headers = ["candidate_id", "rank", "score", "reasoning"]
+
+    if len(ordered_results) < 100:
+        raise ValueError(
+            f"Fewer than 100 candidates are available in the evaluation run. "
+            f"Expected at least 100, got {len(ordered_results)}. Cannot generate valid submission."
+        )
 
     for destination in (output_path, latest_submission_path):
         with destination.open("w", newline="", encoding="utf-8") as csv_file:
             writer = csv.DictWriter(
                 csv_file,
-                fieldnames=["candidate_id", "rank", "score", "reasoning"],
+                fieldnames=headers,
             )
             writer.writeheader()
             for rank, result in enumerate(ordered_results, start=1):
@@ -35,18 +43,5 @@ def export_run_to_csv(run: RunResult, custom_out_path: Path | None = None) -> Pa
                         "reasoning": result.reason,
                     }
                 )
-            
-            # Pad to 100 rows if fewer results were returned
-            current_rank = len(ordered_results) + 1
-            while current_rank <= 100:
-                writer.writerow(
-                    {
-                        "candidate_id": f"CAND_99{current_rank:05d}",
-                        "rank": current_rank,
-                        "score": "0.0000",
-                        "reasoning": "Fallback dummy candidate to meet 100-row requirement.",
-                    }
-                )
-                current_rank += 1
 
     return output_path

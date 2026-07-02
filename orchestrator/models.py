@@ -29,6 +29,17 @@ class CandidateResult(BaseModel):
     final_score: float
     reason: str
     flags: dict[str, Any]
+    
+    # Member 3 parameters
+    timeline_score: float = 0.0
+    authenticity_score: float = 0.0
+    skill_evidence_score: float = 0.0
+    career_growth_score: float = 0.0
+    project_complexity_score: float = 0.0
+    confidence_score: float = 0.0
+    timeline_issues: list[dict[str, Any]] = []
+    authenticity_flags: list[dict[str, Any]] = []
+    reasoning: list[str] = []
 
 
 class RunResult(BaseModel):

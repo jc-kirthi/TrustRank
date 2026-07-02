@@ -7,12 +7,17 @@ name = "india_runs_ai_challenge"
 version = "0.1.0"
 description = "Intelligent Candidate Discovery & Ranking Challenge"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.10,<3.13"
 dependencies = [
     "fastapi>=0.116.1",
     "uvicorn>=0.35.0",
     "jinja2>=3.1.6",
     "python-multipart>=0.0.20",
     "httpx>=0.28.1",
-    "pytest>=8.4.1"
+    "pytest>=8.4.1",
+    "spacy (>=3.8.14,<4.0.0)",
+    "rapidfuzz (>=3.14.5,<4.0.0)",
+    "pandas (<3.0.0)",
+    "numpy (<2.0.0)",
+    "python-dateutil (>=2.9.0.post0,<3.0.0)"
 ]

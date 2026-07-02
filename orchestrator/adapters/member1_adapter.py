@@ -11,7 +11,7 @@ SKILL_KEYWORDS = {
     "analytics", "react", "sql", "aws", "gcp", "azure", "kubernetes"
 }
 
-RAW_CANDIDATE_PATH = Path("data/raw/candidates.jsonl")
+RAW_CANDIDATE_PATH = Path("data/candidates.jsonl")
 RAW_JD_PATH = Path("data/raw/jd.json")
 
 def parse_job_description(title: str, description: str) -> dict[str, object]:
